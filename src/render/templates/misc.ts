@@ -3,12 +3,13 @@
 import { esc, formatDate } from '../../lib/html.js';
 import { icon } from '../icons.js';
 import { SITE } from '../../config/site.js';
-import { section, sectionHead, grid, breadcrumbs, ctaBand, faqBlock, checkList, statsBar, linkCloud } from '../components.js';
+import { section, sectionHead, grid, breadcrumbs, ctaBand, faqBlock, checkList, statsBar, linkCloud, packageSection, comparisonTable, featureCard } from '../components.js';
 import { hero, leadForm } from '../hero.js';
 import { postCard } from './service.js';
 import { Industry } from '../../data/industries.js';
 import { Service, SERVICE_BY_SLUG } from '../../data/services.js';
 import { Country } from '../../data/regions.js';
+import type { Package } from '../../data/package-types.js';
 import { resolveChild, resolveServiceLink, resolveStatic, resolveToolLink, url } from '../../lib/routing.js';
 import { marketBlock } from './market.js';
 
@@ -279,9 +280,18 @@ export function industryPage(args: {
   price: (usd: number, pkgId?: string) => string;
   posts: Parameters<typeof postCard>[0][];
   caseStudies: { slug: string; title: string; excerpt: string; metric: string; prefix: string }[];
+  /** The packages this sector actually buys, localised for its market. */
+  packages: Package[];
+  /** The us-versus-the-rest comparison rows. */
+  compareRows: { label: string; values: (string | boolean)[] }[];
+  compareColumns: string[];
+  /** Why-us cards, personalised for this market. */
+  whyCards: { title: string; body: string }[];
+  /** Relevant work from the portfolio. */
+  portfolio: { title: string; sector: string; href: string; summary: string }[];
   hue: number;
 }): string {
-  const { prefix, crumbs, industry, country, services, price, posts, caseStudies } = args;
+  const { prefix, crumbs, industry, country, services, price, posts, caseStudies, packages, compareRows, compareColumns, whyCards, portfolio } = args;
   const kw = `${industry.name} Website Design Services`;
 
   return `
@@ -341,6 +351,53 @@ ${section({
   tight: true,
 })}
 
+${section({
+  children: `${sectionHead({
+    eyebrow: 'Why us',
+    h2: `Why ${industry.name.toLowerCase()} businesses choose us`,
+    sub: `Same fixed-price process everywhere, written for ${industry.name.toLowerCase()} in ${country.longName}.`,
+    align: 'left',
+  })}
+  ${grid(3, whyCards.map((c, i) =>
+    featureCard({
+      icon: ['gem', 'bolt', 'refresh', 'layout', 'search', 'key'][i % 6],
+      title: c.title,
+      body: c.body,
+      delay: i * 60,
+    }),
+  ).join(''))}`,
+  tight: true,
+})}
+
+${packageSection({
+    packages,
+    price,
+    prefix,
+    eyebrow: 'Pricing',
+    heading: `${industry.name} website design packages`,
+    sub: `Fixed prices in <strong>${esc(country.currency)}</strong>, scoped for ${industry.name.toLowerCase()} businesses. Every package is a complete, sellable product — no hourly billing, no open-ended scope.`,
+    id: 'packages',
+    featuredIndex: 1,
+    maxCards: 6,
+    ctaLabel: 'Get My Free Quote',
+  })}
+
+${section({
+  children: `${sectionHead({
+    eyebrow: 'Compare',
+    h2: `Why ${industry.name.toLowerCase()} businesses choose us over the alternatives`,
+    sub: 'The two options people actually weigh, side by side. Every row is something we can show you in the contract.',
+    align: 'left',
+  })}
+  ${comparisonTable({
+    rows: compareRows,
+    columns: compareColumns,
+    highlightIndex: 0,
+    caption: `Website Design Company compared with a DIY template and a freelancer for ${industry.name.toLowerCase()} businesses`,
+  })}`,
+  tight: true,
+})}
+
 ${caseStudies.length ? section({
   children: `${sectionHead({ eyebrow: 'Proof', h2: `${industry.name} results`, align: 'left' })}
   ${grid(3, caseStudies.map((c, i) => `<a href="${esc(resolveStatic(prefix, 'case-studies', c.slug))}" class="card card-hover p-5 h-full flex flex-col reveal">
@@ -348,6 +405,16 @@ ${caseStudies.length ? section({
     <h3 class="font-bold text-sm mb-2">${esc(c.title)}</h3>
     <p class="text-xs text-muted leading-relaxed flex-1">${esc(c.excerpt)}</p>
     <div class="mt-3 pt-3 border-t text-xs font-bold" style="border-color:var(--border);color:var(--ok)">${esc(c.metric)}</div>
+  </a>`).join(''))}`,
+  tight: true,
+}) : ''}
+
+${portfolio.length ? section({
+  children: `${sectionHead({ eyebrow: 'Work', h2: `Recent ${industry.name.toLowerCase()} projects`, align: 'left' })}
+  ${grid(3, portfolio.map((p, i) => `<a href="${esc(p.href)}" class="card card-hover p-5 h-full flex flex-col reveal">
+    <span class="chip text-xs mb-3 self-start">${esc(p.sector)}</span>
+    <h3 class="font-bold text-sm mb-2">${esc(p.title)}</h3>
+    <p class="text-xs text-muted leading-relaxed flex-1">${esc(p.summary)}</p>
   </a>`).join(''))}`,
   tight: true,
 }) : ''}

@@ -19,6 +19,7 @@ import {
 import { hero, leadForm, inlineCta } from '../hero.js';
 import { postCard, portfolioCard, caseStudyCard } from './service.js';
 import { Package, STANDARD_TIERS, packagesFor, formatPrice, SEO_PACKAGES, PPC_PACKAGES } from '../../data/packages.js';
+import { packageSection, featureCard } from '../components.js';
 import { Service, PAGE_SERVICES } from '../../data/services.js';
 import { Country } from '../../data/regions.js';
 import { resolveServiceLink, resolveStatic, resolveToolLink, url } from '../../lib/routing.js';
@@ -384,9 +385,11 @@ export function packagesIndexPage(args: {
   sub: string;
   country: Country;
   price: (usd: number, pkgId?: string) => string;
+  /** One entry offer from each service family, so the range is visible at a glance. */
+  familyEntries: { family: string; service: string; serviceHref: string; packageName: string; priceDisplay: string; eta: string; units?: string }[];
   hue: number;
 }): string {
-  const { prefix, crumbs, heading, sub, country, price } = args;
+  const { prefix, crumbs, heading, sub, country, price, familyEntries } = args;
   const std = packagesFor('', 'standard');
   const seo = SEO_PACKAGES;
   const ppc = PPC_PACKAGES;
@@ -402,6 +405,20 @@ ${hero({
   secondaryLabel: 'Talk to a Strategist',
   secondaryHref: `tel:${SITE.contact.phoneE164}`,
 })}
+
+${familyEntries.length ? section({
+  children: `${sectionHead({ eyebrow: 'The whole catalogue', h2: 'What we sell, and what each one starts at', sub: `Every service we offer has its own package ladder, written for that kind of work. Prices shown in <strong>${esc(country.currency)}</strong>.` })}
+  ${grid(3, familyEntries.map((f) => `<a href="${esc(f.serviceHref)}" class="card card-hover p-5 h-full flex flex-col reveal">
+    <div class="eyebrow text-xs mb-2">${esc(f.family)}</div>
+    <h3 class="font-bold text-sm mb-1">${esc(f.packageName)}</h3>
+    <p class="text-xs text-muted flex-1">${esc(f.service)}</p>
+    <div class="mt-3 pt-3 border-t flex items-baseline justify-between gap-3" style="border-color:var(--border)">
+      <span class="text-sm font-extrabold" style="font-family:Sora,sans-serif;color:var(--brand)">${esc(f.priceDisplay)}</span>
+      <span class="text-xs text-faint">${esc(f.units || '')} · ${esc(f.eta)}</span>
+    </div>
+  </a>`).join(''))}`,
+  tight: true,
+}) : ''}
 
 ${section({
   children: `${sectionHead({ eyebrow: 'Design & development', h2: 'Website, brand and digital packages', sub: `Every package is a complete, sellable product with a published feature list. Prices shown in <strong>${esc(country.currency)}</strong>.` })}
@@ -620,8 +637,16 @@ export function countryHubPage(args: {
   price: (usd: number, pkgId?: string) => string;
   hue: number;
   posts: Parameters<typeof postCard>[0][];
+  /** The market's entry packages, localised. */
+  packages: Package[];
+  compareRows: { label: string; values: (string | boolean)[] }[];
+  compareColumns: string[];
+  whyCards: { title: string; body: string }[];
+  /** Work we can show a buyer in this market. */
+  portfolio: { title: string; sector: string; href: string; summary: string }[];
+  caseStudies: { slug: string; title: string; excerpt: string; metric: string; prefix: string }[];
 }): string {
-  const { prefix, crumbs, country, services, price, posts } = args;
+  const { prefix, crumbs, country, services, price, posts, packages, compareRows, compareColumns, whyCards, portfolio, caseStudies } = args;
   return `
 ${breadcrumbs(crumbs)}
 ${hero({
@@ -654,6 +679,67 @@ ${section({
     </a>`;
   }).join(''))}`,
 })}
+
+${section({
+  children: `${sectionHead({
+    eyebrow: 'Why us',
+    h2: `Why ${country.longName} businesses choose us`,
+    sub: `The same process everywhere, written for ${country.longName}: the law you have to satisfy, the evidence your buyer asks for, and the currency you budget in.`,
+    align: 'left',
+  })}
+  ${grid(3, whyCards.map((c, i) =>
+    featureCard({
+      icon: ['gem', 'bolt', 'refresh', 'layout', 'search', 'key'][i % 6],
+      title: c.title,
+      body: c.body,
+      delay: i * 60,
+    }),
+  ).join(''))}`,
+  tight: true,
+})}
+
+${packageSection({
+  packages,
+  price,
+  prefix,
+  eyebrow: 'Pricing',
+  heading: `Website design packages for ${country.longName}`,
+  sub: `Fixed prices in <strong>${esc(country.currency)}</strong>. Every package is a complete, sellable product with a published feature list — no hourly billing, no open-ended scope.`,
+  id: 'packages',
+  featuredIndex: 1,
+  maxCards: 6,
+  ctaLabel: 'Get My Free Quote',
+})}
+
+${section({
+  children: `${sectionHead({
+    eyebrow: 'Compare',
+    h2: `How we compare for ${country.longName} businesses`,
+    sub: 'The two options people actually weigh, side by side. Every row is something we put in the contract.',
+    align: 'left',
+  })}
+  ${comparisonTable({
+    rows: compareRows,
+    columns: compareColumns,
+    highlightIndex: 0,
+    caption: `Website Design Company compared with a DIY template and a freelancer for ${country.longName} businesses`,
+  })}`,
+  tight: true,
+})}
+
+${portfolio.length || caseStudies.length ? section({
+  children: `${sectionHead({ eyebrow: 'Proof', h2: `Work we have done in ${country.longName}`, align: 'left' })}
+  ${grid(3, [
+    ...portfolio.map((p) => ({ tag: p.sector, title: p.title, body: p.summary, href: p.href, metric: '' })),
+    ...caseStudies.map((c) => ({ tag: 'Case study', title: c.title, body: c.excerpt, href: resolveStatic(prefix, 'case-studies', c.slug), metric: c.metric })),
+  ].slice(0, 3).map((p) => `<a href="${esc(p.href)}" class="card card-hover p-5 h-full flex flex-col reveal">
+    <span class="chip text-xs mb-3 self-start">${esc(p.tag)}</span>
+    <h3 class="font-bold text-sm mb-2">${esc(p.title)}</h3>
+    <p class="text-xs text-muted leading-relaxed flex-1">${esc(p.body)}</p>
+    ${p.metric ? `<div class="mt-3 pt-3 border-t text-xs font-bold" style="border-color:var(--border);color:var(--ok)">${esc(p.metric)}</div>` : ''}
+  </a>`).join(''))}`,
+  tight: true,
+}) : ''}
 
 ${posts.length ? section({
   children: `${sectionHead({ eyebrow: 'Guides', h2: `Latest for ${country.longName} businesses`, align: 'left' })}

@@ -13,12 +13,13 @@ import { SITE } from '../../config/site.js';
 import {
   section, sectionHead, grid, breadcrumbs, ctaBand, faqBlock, linkCloud,
   trustBadges, statsBar, aggregateRatingBlock, comparisonTable, processTimeline,
-  paragraphs, checkList, coverArt,
+  paragraphs, checkList, coverArt, packageSection,
 } from '../components.js';
 import { hero, leadForm, inlineCta, auditCallout } from '../hero.js';
 import { postCard, portfolioCard, caseStudyCard } from './service.js';
 import { Service, PAGE_SERVICES, SERVICE_BY_SLUG } from '../../data/services.js';
 import { Country } from '../../data/regions.js';
+import type { Package } from '../../data/package-types.js';
 import { locationPrefix, resolveStatic, url } from '../../lib/routing.js';
 import { marketBlock } from './market.js';
 
@@ -345,9 +346,12 @@ export function companyPage(args: {
   crumbs: { name: string; url: string }[];
   posts?: Parameters<typeof postCard>[0][];
   tools?: { name: string; url: string }[];
+  /** Shown on the pages that exist to start a project. */
+  packages?: Package[];
+  price?: (usd: number, pkgId?: string) => string;
   hue: number;
 }): string {
-  const { page, prefix, crumbs, posts = [], tools = [], hue, country } = args;
+  const { page, prefix, crumbs, posts = [], tools = [], hue, country, packages = [], price } = args;
   const absPath = url(prefix, page.slug);
 
   return `
@@ -405,6 +409,19 @@ ${marketBlock(country, {
     { label: 'Website redesign from', usd: 449 },
   ],
 })}
+
+${packages.length && price ? packageSection({
+    packages,
+    price,
+    prefix,
+    eyebrow: 'Pricing',
+    heading: 'What it costs to work with us',
+    sub: `Fixed prices in ${country.currency}, scoped in writing before we start. Pick a tier, or ask for a custom scope.`,
+    id: 'packages',
+    featuredIndex: 1,
+    maxCards: 4,
+    ctaLabel: 'Get My Free Quote',
+  }) : ''}
 
 ${page.sections.length ? section({
   children: `${sectionHead({ eyebrow: 'Questions', h2: `${page.h1} — FAQ` })}
@@ -587,9 +604,13 @@ export function comparisonPage(args: {
   prefix: string;
   country: Country;
   crumbs: { name: string; url: string }[];
+  /** The packages on each side of the comparison, localised. */
+  packagesA?: Package[];
+  packagesB?: Package[];
+  price?: (usd: number, pkgId?: string) => string;
   hue: number;
 }): string {
-  const { pair, prefix, crumbs, hue, country } = args;
+  const { pair, prefix, crumbs, hue, country, packagesA = [], packagesB = [], price } = args;
   const A = SERVICE_BY_SLUG[pair.a];
   const B = SERVICE_BY_SLUG[pair.b];
 
@@ -619,14 +640,20 @@ ${section({
       <h3 class="h4 mb-3">${esc(A.name)}</h3>
       <p class="text-sm text-muted leading-relaxed mb-4">${esc(A.tagline)}</p>
       <div class="flex flex-wrap gap-2 mb-5">${A.deliverables.slice(0, 4).map((d) => `<span class="chip text-xs">${esc(d.split(' ').slice(0, 3).join(' '))}</span>`).join('')}</div>
-      <a href="${esc(url(prefix, A.slug))}" class="btn btn-ghost btn-sm">Explore ${esc(A.name)}</a>
+      ${packagesA.length && price ? `<div class="divider my-5"></div><div class="eyebrow mb-2">What it costs</div><ul class="space-y-1.5 text-sm">
+        ${packagesA.slice(0, 4).map((p) => `<li class="flex justify-between gap-3"><span class="text-muted">${esc(p.name)}</span><span class="font-bold whitespace-nowrap" style="color:var(--brand)">${esc(price(p.usd, p.id))}</span></li>`).join('')}
+      </ul>` : ''}
+      <a href="${esc(url(prefix, A.slug))}" class="btn btn-ghost btn-sm mt-5">Explore ${esc(A.name)}</a>
     </div>
     <div class="card p-6">
       <div class="eyebrow mb-2">Option B</div>
       <h3 class="h4 mb-3">${esc(B.name)}</h3>
       <p class="text-sm text-muted leading-relaxed mb-4">${esc(B.tagline)}</p>
       <div class="flex flex-wrap gap-2 mb-5">${B.deliverables.slice(0, 4).map((d) => `<span class="chip text-xs">${esc(d.split(' ').slice(0, 3).join(' '))}</span>`).join('')}</div>
-      <a href="${esc(url(prefix, B.slug))}" class="btn btn-ghost btn-sm">Explore ${esc(B.name)}</a>
+      ${packagesB.length && price ? `<div class="divider my-5"></div><div class="eyebrow mb-2">What it costs</div><ul class="space-y-1.5 text-sm">
+        ${packagesB.slice(0, 4).map((p) => `<li class="flex justify-between gap-3"><span class="text-muted">${esc(p.name)}</span><span class="font-bold whitespace-nowrap" style="color:var(--brand)">${esc(price(p.usd, p.id))}</span></li>`).join('')}
+      </ul>` : ''}
+      <a href="${esc(url(prefix, B.slug))}" class="btn btn-ghost btn-sm mt-5">Explore ${esc(B.name)}</a>
     </div>
   </div>
   <div class="panel mt-6">

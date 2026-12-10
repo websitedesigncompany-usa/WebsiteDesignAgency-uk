@@ -8,7 +8,7 @@ import { SITE } from '../../config/site.js';
 import {
   section, sectionHead, grid, breadcrumbs, ctaBand, faqBlock, testimonialCard,
   aggregateRatingBlock, coverArt, pagination, priceCard, checkList, linkCloud,
-  comparisonTable, trustBadges, statsBar, paragraphs, articleMeta,
+  comparisonTable, trustBadges, statsBar, paragraphs, articleMeta, packageSection,
 } from '../components.js';
 import { leadForm, inlineCta, hero } from '../hero.js';
 import { postCard, portfolioCard, caseStudyCard } from './service.js';
@@ -16,6 +16,7 @@ import { GeneratedPost } from '../../content/posts.js';
 import { locationLabel, resolveServiceLink, resolveStatic, resolveToolLink, url } from '../../lib/routing.js';
 import { PortfolioProject, Testimonial } from '../../data/clients.js';
 import { Service } from '../../data/services.js';
+import type { Package } from '../../data/package-types.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Blog post
@@ -29,8 +30,11 @@ export function articlePage(args: {
   hue: number;
   /** Schema for the author. */
   authorProfile: { name: string; role: string; bio: string };
+  /** The packages this guide is about, so the reader can act on it. */
+  packages: Package[];
+  price: (usd: number, pkgId?: string) => string;
 }): string {
-  const { post, crumbs, related, prefix } = args;
+  const { post, crumbs, related, prefix, packages, price } = args;
   const m = post.meta;
 
   const toc = post.blocks
@@ -131,6 +135,18 @@ ${breadcrumbs(crumbs)}
     </div>
   </div>
 </article>
+
+${packages.length ? packageSection({
+  packages,
+  price,
+  prefix,
+  eyebrow: 'If you are going to do this',
+  heading: 'What it costs to have it done for you',
+  sub: 'The packages that cover exactly what this guide is about. Fixed price, written scope, delivered in days.',
+  featuredIndex: 0,
+  maxCards: 3,
+  ctaLabel: 'Get My Free Quote',
+}) : ''}
 
 ${related.length ? section({
   children: `${sectionHead({
