@@ -51,7 +51,7 @@ import {
   industryPage, industriesIndexPage, searchPage, notFoundPage,
 } from '../render/templates/misc.js';
 import { leadForm } from '../render/hero.js';
-import { section, sectionHead, grid, ctaBand, faqBlock, linkCloud, coverArt, breadcrumbs, trustBadges, statsBar, aggregateRatingBlock } from '../render/components.js';
+import { section, sectionHead, grid, ctaBand, faqBlock, linkCloud, coverArt, breadcrumbs, trustBadges, statsBar, aggregateRatingBlock, packageSection, comparisonTable, featureCard } from '../render/components.js';
 import { hero } from '../render/hero.js';
 
 import { buildRegistry, loadConfig, RegistryEntry, BuildConfig, PageType } from './registry.js';
@@ -59,6 +59,9 @@ import { setCityServiceSlugs, setPublishedCountries, publishedCountries } from '
 import { COUNTRIES, HOME_COUNTRY, PREFIXED_COUNTRIES, Country, City } from '../data/regions.js';
 import { SERVICES, PAGE_SERVICES, SERVICE_BY_SLUG, Service, servicesByCategory, Faq } from '../data/services.js';
 import { packagesFor, formatPrice, priceForSchema, SEO_PACKAGES, PPC_PACKAGES, STANDARD_TIERS, Package } from '../data/packages.js';
+import { packageFamilyFor } from '../data/packages.js';
+import { localisePackages } from '../content/package-local.js';
+import { buildComparison, whyUsCards } from '../content/conversion.js';
 import { INDUSTRIES } from '../data/industries.js';
 import { PORTFOLIO, FEATURED_PORTFOLIO, TESTIMONIALS, testimonialsFor, featuredTestimonials } from '../data/clients.js';
 import { cityHubUrl, countryHubUrl, hreflangFor, inPhrase, locationPrefix, resolveChild, resolveServiceLink, resolveStatic, resolveToolLink, serviceUrl, supportKeyword, url } from '../lib/routing.js';
@@ -518,7 +521,11 @@ function renderService(entry: RegistryEntry, country: Country, city: City | unde
   // the same string. The renderer must not re-derive it.
   const localKw = entry.keyword || service.primaryKeyword;
 
-  const packages = packagesFor(service.slug, service.packageSet);
+  const packages = localisePackages(packagesFor(service.slug, service.packageSet), {
+    country,
+    family: packageFamilyFor(service),
+    city,
+  });
   const price = (u: number, pkgId?: string) => formatPrice(u, country, pkgId);
   const priceSchema = (u: number) => { const p = priceForSchema(u, country); return { amount: p.amount, currency: p.currency, display: p.display }; };
 
@@ -646,9 +653,41 @@ function renderCountryHub(entry: RegistryEntry, country: Country, ctx: RenderCtx
     date: p.post!.meta.date, reading: p.post!.meta.reading, prefix,
   }));
 
+  const countryPackages = localisePackages(packagesFor('', 'standard'), {
+    country,
+    family: 'website',
+  });
+  const countryCompare = buildComparison({
+    subject: 'website design',
+    price: (u: number) => price(u),
+  });
+  const countryWhy = whyUsCards({
+    countryName: country.longName,
+    subject: 'website design',
+    currency: country.currency,
+    marketCard: {
+      title: `Built for ${country.longName}, not exported from the US`,
+      body: `${country.note} We price in ${country.currency}, write copy in ${country.language}, and handle the local compliance your buyers expect.`,
+    },
+  });
+
+  const countryPortfolio = portfolioFor(country).slice(0, 3).map((p) => ({
+    title: p.title, sector: p.industry, summary: p.summary, href: resolveStatic(prefix, 'portfolio', p.slug),
+  }));
+  const countryCases = (ctx.caseByPrefix.get(prefix) || []).slice(0, 3).map((c) => ({
+    slug: c.caseStudy!.slug, title: c.caseStudy!.title, excerpt: c.caseStudy!.summary,
+    metric: c.caseStudy!.headlineMetric, prefix,
+  }));
+
   const content = countryHubPage({
     prefix, crumbs: [{ name: 'Home', url: '/' }, { name: country.longName, url: entry.path }],
     country, services: PAGE_SERVICES.slice(0, 12), price, hue: 200, posts,
+    packages: countryPackages,
+    compareRows: countryCompare.rows,
+    compareColumns: countryCompare.options.map((o) => o.name),
+    whyCards: countryWhy,
+    portfolio: countryPortfolio,
+    caseStudies: countryCases,
   });
 
   const meta = baseMeta({
@@ -695,6 +734,21 @@ function renderCityHub(entry: RegistryEntry, country: Country, city: City, ctx: 
   if (country.slug) crumbs.push({ name: country.longName, url: countryHubUrl(country) });
   crumbs.push({ name: city.name, url: entry.path });
 
+  const cityPackages = localisePackages(packagesFor('', 'standard'), {
+    country,
+    family: 'website',
+    city: { name: city.name },
+  });
+  const cityWhy = whyUsCards({
+    countryName: city.name,
+    subject: `website design in ${city.name}`,
+    currency: country.currency,
+    marketCard: {
+      title: `Built for ${city.name}`,
+      body: `${city.note} We price in ${country.currency} and build around how people in ${city.name} actually search and buy.`,
+    },
+  });
+
   const content = `
 ${breadcrumbs(crumbs)}
 ${hero({
@@ -708,6 +762,35 @@ ${hero({
   chips: ['Local team', '5–21 day delivery', 'Unlimited revisions', 'You own everything'],
 })}
 ${section({ children: statsBar(), tight: true })}
+${section({
+  children: `${sectionHead({
+    eyebrow: 'Why us',
+    h2: `Why ${city.name} businesses choose us`,
+    sub: `The same fixed-price process we use everywhere, written for ${city.name} and ${country.longName}.`,
+    align: 'left',
+  })}
+  ${grid(3, cityWhy.map((c, i) =>
+    featureCard({
+      icon: ['gem', 'bolt', 'refresh', 'layout', 'search', 'key'][i % 6],
+      title: c.title,
+      body: c.body,
+      delay: i * 60,
+    }),
+  ).join(''))}`,
+  tight: true,
+})}
+${packageSection({
+  packages: cityPackages,
+  price,
+  prefix,
+  eyebrow: 'Pricing',
+  heading: `Website design packages for ${city.name}`,
+  sub: `Fixed prices in <strong>${esc(country.currency)}</strong>, written for ${city.name} businesses. No hourly billing, no open-ended scope.`,
+  id: 'packages',
+  featuredIndex: 1,
+  maxCards: 4,
+  ctaLabel: 'Get My Free Quote',
+})}
 ${section({
   children: `<div class="grid lg:grid-cols-12 gap-10">
     <div class="lg:col-span-7">
@@ -873,9 +956,16 @@ function renderBlogPost(entry: RegistryEntry, ctx: RenderCtx): string {
 
   const authorProfile = AUTHOR_PROFILES[m.author] || { name: m.author, role: m.authorRole, bio: 'Part of the team at Website Design Company.' };
 
+  const articlePackages = localisePackages(
+    packagesFor(entry.serviceSlug || '', SERVICE_BY_SLUG[entry.serviceSlug || '']?.packageSet || 'standard'),
+    { country, family: packageFamilyFor(SERVICE_BY_SLUG[entry.serviceSlug || ''] || SERVICE_BY_SLUG['']), city: entry.city },
+  ).slice(0, 3);
+
   const content = articlePage({
     post, crumbs, prefix, hue: 215, authorProfile,
     related: related.map((r) => r.post!).filter(Boolean),
+    packages: articlePackages,
+    price: (u: number, pkgId?: string) => formatPrice(u, country, pkgId),
   });
 
   // The generated post title already leads with the primary keyword and is
@@ -1194,10 +1284,39 @@ function renderIndustry(entry: RegistryEntry, country: Country, ctx: RenderCtx):
     slug: c.caseStudy!.slug, title: c.caseStudy!.title, excerpt: c.caseStudy!.summary, metric: c.caseStudy!.headlineMetric, prefix: '',
   }));
 
+  const industryPackages = localisePackages(packagesFor('', 'standard'), {
+    country,
+    family: 'website',
+    industry: ind,
+  });
+  const industryCompare = buildComparison({
+    subject: `${ind.name.toLowerCase()} website design`,
+    price: (u: number) => price(u),
+  });
+
+  const industryWhy = whyUsCards({
+    countryName: country.longName,
+    subject: `${ind.name.toLowerCase()} website design`,
+    currency: country.currency,
+    marketCard: {
+      title: `Built for ${ind.name.toLowerCase()} in ${country.longName}`,
+      body: `${ind.context} We price in ${country.currency} and build around how ${ind.name.toLowerCase()} buyers actually compare and buy.`,
+    },
+  });
+  const industryPortfolio = portfolioFor(country)
+    .filter((p) => p.industry.toLowerCase().includes(ind.name.toLowerCase().split(' ')[0].toLowerCase()))
+    .slice(0, 3)
+    .map((p) => ({ title: p.title, sector: p.industry, summary: p.summary, href: resolveStatic('', 'portfolio', p.slug) }));
+
   const content = industryPage({
     prefix: '', crumbs: [{ name: 'Home', url: '/' }, { name: 'Industries', url: '/industries/' }, { name: ind.name, url: entry.path }],
     industry: ind, country, services: ['', 'seo-services', 'ecommerce-website-design', 'content-marketing-services', 'ppc-advertising-services', 'branding-services'].map((s) => SERVICE_BY_SLUG[s]).filter(Boolean),
     price, posts, caseStudies: cases, hue: 175,
+    packages: industryPackages,
+    compareRows: industryCompare.rows,
+    compareColumns: industryCompare.options.map((o) => o.name),
+    whyCards: industryWhy,
+    portfolio: industryPortfolio,
   });
 
   const meta = baseMeta({
@@ -1292,11 +1411,45 @@ function renderPackages(country: Country, ctx: RenderCtx): string {
   const absPath = abs('/packages/');
   const kw = 'Web Design Packages';
   const price = (u: number, pkgId?: string) => formatPrice(u, country, pkgId);
+  // One entry offer per service family, so the catalogue shows its range
+  // before the visitor scrolls into a single ladder.
+  const FAMILY_ENTRY_SERVICES: { family: string; slug: string }[] = [
+    { family: 'Web design', slug: '' },
+    { family: 'E-commerce', slug: 'ecommerce-website-design' },
+    { family: 'Logo & identity', slug: 'logo-design-services' },
+    { family: 'Branding', slug: 'branding-services' },
+    { family: '3D & immersive', slug: '3d-website-design' },
+    { family: 'Care & hosting', slug: 'website-maintenance' },
+    { family: 'Apps & software', slug: 'mobile-app-development' },
+    { family: 'Content & copy', slug: 'content-writing-services' },
+    { family: 'Marketing', slug: 'social-media-management' },
+    { family: 'Video & audio', slug: 'video-production-services' },
+    { family: 'Growth & analytics', slug: 'conversion-rate-optimization' },
+    { family: 'Security', slug: 'web-security-services' },
+  ];
+  const familyEntries = FAMILY_ENTRY_SERVICES.map(({ family, slug }) => {
+    const svc = SERVICE_BY_SLUG[slug];
+    // The catalogue strip shows the family's own entry tier, not a named
+    // offer that happens to lead the list on that service page.
+    const ladder = packagesFor(slug, svc.packageSet).filter((p) => !p.id.startsWith('sig-'));
+    const entry = ladder[0] || packagesFor(slug, svc.packageSet)[0];
+    return {
+      family,
+      service: svc.name,
+      serviceHref: slug ? resolveServiceLink('', slug) : '/',
+      packageName: entry.name,
+      priceDisplay: price(entry.usd, entry.id),
+      eta: entry.eta,
+      units: entry.units,
+    };
+  });
+
   const content = packagesIndexPage({
     prefix: '', crumbs: [{ name: 'Home', url: '/' }, { name: 'Packages', url: `${BASE_PATH}/packages/` }],
     heading: 'Pricing & Packages',
     sub: 'Every package is a complete, sellable product with a published feature list. Fixed prices — no hourly billing, no open-ended scope, no surprise change orders.',
     country, price, hue: 145,
+    familyEntries,
   });
   const meta = baseMeta({
     title: composeTitle(kw, 'Fixed Prices'),
@@ -1622,6 +1775,9 @@ function entry0(prefix: string, seg: string) {
 
 // ── Company / resource pages ─────────────────────────────────────────────────
 
+/** Company pages that exist to start a project, so pricing belongs on them. */
+const CONVERSION_PAGE_SLUGS = new Set(['start-a-project', 'request-quote', 'onboarding', 'resources']);
+
 function renderCompanyPage(entry: RegistryEntry, country: Country, city: City | undefined, ctx: RenderCtx): string {
   const prefix = locationPrefix(country, city);
   const absPath = abs(entry.path);
@@ -1642,6 +1798,10 @@ function renderCompanyPage(entry: RegistryEntry, country: Country, city: City | 
   const content = companyPage({
     page, prefix, country, crumbs, posts, hue: 195,
     tools: TOOLS.slice(0, 4).map((t) => ({ name: t.name, url: resolveStatic(prefix, 'tools', t.slug) })),
+    packages: CONVERSION_PAGE_SLUGS.has(slug)
+      ? localisePackages(packagesFor('', 'standard'), { country, family: 'website', city })
+      : [],
+    price: (u: number, pkgId?: string) => formatPrice(u, country, pkgId),
   });
 
   const meta = baseMeta({
@@ -1763,7 +1923,15 @@ function renderComparisonPage(entry: RegistryEntry, country: Country, city: City
   crumbs.push({ name: 'Comparisons', url: resolveStatic(prefix, 'compare') });
   crumbs.push({ name: pair.h1, url: entry.path });
 
-  const content = comparisonPage({ pair, prefix, country, crumbs, hue: 175 });
+  const cmpA = SERVICE_BY_SLUG[pair.a];
+  const cmpB = SERVICE_BY_SLUG[pair.b];
+  const cmpPrice = (u: number, pkgId?: string) => formatPrice(u, country, pkgId);
+  const content = comparisonPage({
+    pair, prefix, country, crumbs, hue: 175,
+    price: cmpPrice,
+    packagesA: cmpA ? localisePackages(packagesFor(cmpA.slug, cmpA.packageSet), { country, family: packageFamilyFor(cmpA), city }) : [],
+    packagesB: cmpB ? localisePackages(packagesFor(cmpB.slug, cmpB.packageSet), { country, family: packageFamilyFor(cmpB), city }) : [],
+  });
 
   const meta = baseMeta({
     title: composeTitle(city ? `${pair.keyword} in ${city.name}` : country.slug ? `${pair.keyword} ${country.longName}` : pair.keyword, country.longName, country.name),
