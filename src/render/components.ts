@@ -8,7 +8,8 @@
 import { esc, richText, formatDate } from '../lib/html.js';
 import { icon } from './icons.js';
 import { SITE, abs } from '../config/site.js';
-import { url } from '../lib/routing.js';
+import { url, resolveStatic } from '../lib/routing.js';
+import type { Package } from '../data/package-types.js';
 
 // ── Layout primitives ────────────────────────────────────────────────────────
 
@@ -191,6 +192,88 @@ export function priceCard(opts: {
       <div class="text-center text-xs text-faint mt-2.5">Delivered in ${esc(eta)}</div>
     </div>
   </div>`;
+}
+
+// ── Package section ────────────────────────────────────────────────────────────
+
+/**
+ * A pricing section built from a package list.
+ *
+ * Every page type can show packages, but the list has to be the one that
+ * belongs to that page: a logo buyer must not be shown a page-count ladder,
+ * and an industry page must show the packages that industry actually buys.
+ * This component takes that list and renders it the same way everywhere, so
+ * the path from interest to enquiry is identical wherever the visitor lands.
+ */
+export function packageSection(opts: {
+  packages: Package[];
+  price: (usd: number, pkgId?: string) => string;
+  prefix: string;
+  heading: string;
+  sub: string;
+  eyebrow?: string;
+  id?: string;
+  featuredIndex?: number;
+  /** The line under the grid — usually what is not included. */
+  note?: string;
+  /** The CTA under the grid. */
+  ctaLabel?: string;
+  ctaHref?: string;
+  /** Comparison rows: one value per package. */
+  compareRows?: { label: string; values: (string | boolean)[] }[];
+  compareCaption?: string;
+  compareHeading?: string;
+  compareSub?: string;
+  maxCards?: number;
+}): string {
+  const {
+    packages, price, prefix, heading, sub, eyebrow = 'Pricing', id,
+    featuredIndex, note, ctaLabel, ctaHref, compareRows, compareCaption,
+    compareHeading, compareSub, maxCards,
+  } = opts;
+  const list = maxCards ? packages.slice(0, maxCards) : packages;
+  if (!list.length) return '';
+  const featured = featuredIndex ?? Math.min(1, list.length - 1);
+
+  const cards = list
+    .map((p, i) =>
+      priceCard({
+        id: `pkg-${p.id}`,
+        name: p.name,
+        priceDisplay: price(p.usd, p.id),
+        periodLabel: p.period === 'monthly' ? 'per month' : p.period === 'yearly' ? 'per year' : 'one-time',
+        suited: p.suited,
+        features: p.features,
+        eta: p.eta,
+        units: p.units,
+        badge: p.badge,
+        ctaHref: resolveStatic(prefix, 'checkout', p.sku),
+        featured: i === featured,
+      }),
+    )
+    .join('');
+
+  const compare = compareRows
+    ? `<div class="mt-16">${sectionHead({
+        eyebrow: 'Compare',
+        h2: compareHeading ?? 'Which package is right for you?',
+        sub: compareSub ?? 'A side-by-side comparison so you can pick a tier without a sales call.',
+      })}
+      ${comparisonTable({
+        rows: compareRows,
+        columns: list.map((p) => p.name),
+        highlightIndex: featured,
+        caption: compareCaption ?? 'Package comparison',
+      })}</div>`
+    : '';
+
+  return `${section({
+    children: `${sectionHead({ eyebrow, h2: heading, sub })}
+    <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">${cards}</div>
+    ${note ? `<p class="text-xs text-faint mt-6 text-center max-w-3xl mx-auto leading-relaxed">${note}</p>` : ''}
+    ${ctaLabel ? `<div class="text-center mt-7"><a href="${ctaHref ?? resolveStatic(prefix, 'contact')}" class="btn btn-primary">${esc(ctaLabel)} ${icon('arrow', 'w-4 h-4', 2.2)}</a></div>` : ''}`,
+    id,
+  })}${compare}`;
 }
 
 // ── FAQ ──────────────────────────────────────────────────────────────────────

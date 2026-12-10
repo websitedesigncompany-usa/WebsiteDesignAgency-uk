@@ -17,6 +17,8 @@
  *   - throughout body paragraphs at 1.5–2% density
  */
 
+import { packagesFor } from './packages.js';
+
 export type ServiceCategory =
   | 'Web'
   | 'Development'
@@ -3128,6 +3130,17 @@ export const SERVICES: Service[] = [
     longTails: ['logo and website design package', 'logo plus website bundle', 'brand and website package', 'new business logo and site'],
   },
 ];
+
+/**
+ * The entry price follows the package ladder.
+ *
+ * A service entry-price claim has to match the cheapest package a visitor
+ * can actually buy on that page, so it is derived rather than hand-written.
+ */
+for (const s of SERVICES) {
+  const ladder = packagesFor(s.slug, s.packageSet);
+  if (ladder.length) s.fromPrice = Math.min(...ladder.map((p) => p.usd));
+}
 
 /** Look up by URL slug. The homepage service uses the empty slug. */
 export const SERVICE_BY_SLUG: Record<string, Service> = Object.fromEntries(
