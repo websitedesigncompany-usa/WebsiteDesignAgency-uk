@@ -16,181 +16,26 @@
 
 import { Country } from './regions.js';
 
-export type BillingPeriod = 'one-time' | 'monthly' | 'quarterly' | 'yearly';
+export type { BillingPeriod, Tier, Package } from './package-types.js';
 
-export interface Tier {
-  key: string;
-  name: string;
-  /** Base price in USD. */
-  usd: number;
-  period: BillingPeriod;
-  /** Who this tier is built for. */
-  suited: string;
-  /** Deliverable bullets. Rendered as the package feature list. */
-  features: string[];
-  /** Delivery window. */
-  eta: string;
-  /** Most-visible badge label. */
-  badge?: string;
-  /** Pages / units allowed. */
-  units?: string;
-}
+import type { BillingPeriod, Tier, Package } from './package-types.js';
+import { FAMILY_LADDERS, familyFor, type FamilyKey, type LadderKey } from './package-families.js';
 
-export interface Package {
-  id: string;
-  serviceSlug: string;
-  name: string;
-  usd: number;
-  period: BillingPeriod;
-  suited: string;
-  features: string[];
-  eta: string;
-  badge?: string;
-  units?: string;
-  /** SKU used in Product schema and the checkout flow. */
-  sku: string;
-}
+export { FAMILY_LADDERS, familyFor };
+export type { FamilyKey };
 
-// ─────────────────────────────────────────────────────────────────────────────
 // 1. STANDARD LADDER — identical structure for every non-SEO/PPC service.
 //    Per-service price scaling keeps the ladder honest for high-effort work.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const STANDARD_TIERS: Tier[] = [
-  {
-    key: 'starter',
-    name: 'Starter',
-    usd: 199,
-    period: 'one-time',
-    suited: 'New businesses, solo professionals and anyone who needs a credible online presence fast.',
-    units: 'Up to 5 pages',
-    eta: '5–7 days',
-    features: [
-      'Custom responsive design (no template resale)',
-      'Up to 5 unique pages',
-      'Mobile, tablet and desktop layouts',
-      'Contact form with spam protection',
-      'Basic on-page SEO setup',
-      'Google Analytics and Search Console',
-      'SSL certificate and security headers',
-      'Google Business Profile setup',
-      '1 round of concept concepts + unlimited revisions',
-      '30 days of post-launch support',
-    ],
-  },
-  {
-    key: 'business',
-    name: 'Business',
-    usd: 399,
-    period: 'one-time',
-    suited: 'Growing businesses that need to look credible and generate real enquiries.',
-    badge: 'Most Popular',
-    units: 'Up to 10 pages',
-    eta: '7–12 days',
-    features: [
-      'Everything in Starter, plus:',
-      'Up to 10 unique pages',
-      'Custom design system and component library',
-      'CMS integration so you can edit content',
-      'Blog or news section setup',
-      'Full on-page SEO (meta, headings, schema, internal links)',
-      'Image optimisation and WebP conversion',
-      'Advanced contact and enquiry forms',
-      'Social media meta and share images',
-      'Speed optimisation and Core Web Vitals pass',
-      '60 days of post-launch support',
-    ],
-  },
-  {
-    key: 'professional',
-    name: 'Professional',
-    usd: 799,
-    period: 'one-time',
-    suited: 'Established businesses competing for competitive search terms.',
-    units: 'Up to 20 pages',
-    eta: '12–18 days',
-    features: [
-      'Everything in Business, plus:',
-      'Up to 20 unique pages',
-      'Advanced CMS with custom content types',
-      'Blog strategy and initial content structure',
-      'Complete schema markup (Service, Product, FAQ, Breadcrumb)',
-      'Technical SEO foundation (sitemaps, robots, redirects)',
-      'Third-party integration (CRM, booking, payments, email)',
-      'Conversion-focused layout design',
-      'A/B test variants on key pages',
-      'Accessibility (WCAG 2.1 AA) compliance pass',
-      '90 days of post-launch support',
-    ],
-  },
-  {
-    key: 'elite',
-    name: 'Elite',
-    usd: 1199,
-    period: 'one-time',
-    suited: 'Brands that need a flagship site and a real competitive moat.',
-    units: 'Up to 35 pages',
-    eta: '18–25 days',
-    features: [
-      'Everything in Professional, plus:',
-      'Up to 35 unique pages',
-      'Full brand-aligned design system',
-      'Local SEO and multi-location page framework',
-      'Advanced schema graph (Organization, Service, Product, Review)',
-      'AI search / GEO optimisation foundation',
-      'Advanced motion and interaction design',
-      'Custom animations and micro-interactions',
-      'Full analytics and conversion event tracking',
-      'SEO keyword strategy for the full site architecture',
-      'Monthly performance report for 6 months',
-      'Priority support with 4-hour response',
-    ],
-  },
-  {
-    key: 'advanced',
-    name: 'Advanced',
-    usd: 1999,
-    period: 'one-time',
-    suited: 'E-commerce, portals and anything with real complexity behind it.',
-    units: 'Up to 50 pages + store',
-    eta: '25–40 days',
-    features: [
-      'Everything in Elite, plus:',
-      'Up to 50 unique pages',
-      'E-commerce / catalogue functionality',
-      'Product, cart and checkout experience design',
-      'Payment gateway and tax configuration',
-      'Inventory and order management setup',
-      'Email automation and abandoned cart flows',
-      'Custom API and third-party integrations',
-      'Dedicated project manager',
-      'Weekly progress reporting',
-      '6 months of priority support and iteration',
-    ],
-  },
-  {
-    key: 'custom',
-    name: 'Custom / Enterprise',
-    usd: 3999,
-    period: 'one-time',
-    suited: 'Complex applications, multi-brand groups and enterprise platforms.',
-    units: 'Scoped individually',
-    eta: '6–16 weeks',
-    features: [
-      'Everything in Advanced, plus:',
-      'Unlimited pages and templates',
-      'Custom web application development',
-      'Headless CMS or custom backend architecture',
-      'Multi-language and multi-region architecture',
-      'Enterprise security and compliance requirements',
-      'Custom integrations (ERP, CRM, internal systems)',
-      'Load testing and performance engineering',
-      'Dedicated strategy, design and engineering pod',
-      'Fortnightly executive reporting',
-      '12 months of priority support and roadmap sessions',
-    ],
-  },
-];
+/**
+ * The website ladder.
+ *
+ * Kept under its historical name because the packages index page and the
+ * schema builder both reference it. Every other service now resolves its own
+ * family ladder - see `package-families.ts`.
+ */
+export const STANDARD_TIERS: Tier[] = FAMILY_LADDERS.website;
 
 /**
  * Per-service price scaling.
@@ -200,65 +45,80 @@ export const STANDARD_TIERS: Tier[] = [
  */
 export const SERVICE_PRICE_SCALE: Record<string, number> = {
   '': 1,
+  // Website family — the ladder already counts pages, so the multiplier only
+  // expresses how much more work a given service is.
   'website-design-services': 1,
-  'website-development': 1.5,
-  'wordpress-website-design': 1,
-  'ecommerce-website-design': 1.5,
-  'shopify-website-design': 1.75,
-  'woocommerce-website-design': 1.5,
-  'landing-page-design': 0.5,
-  '3d-website-design': 2.5,
-  'website-maintenance': 0.3,
-  'web-hosting-services': 0.15,
+  'website-development': 1.25,
+  'wordpress-website-design': 0.9,
+  'landing-page-design': 1,
+  'bespoke-website-design': 1.3,
+  'corporate-website-design': 1.2,
+  'wix-squarespace-design': 0.7,
+  'white-label-services': 1.1,
+  'webflow-development': 0.8,
+  'website-redesign': 1,
+  'ui-ux-design': 0.9,
+  'accessibility-compliance-services': 0.9,
+  // E-commerce
+  'ecommerce-website-design': 1,
+  'shopify-website-design': 1.15,
+  'woocommerce-website-design': 1.05,
+  'bigcommerce-development': 1.1,
+  'magento-development': 1.3,
+  // Identity
   'logo-design-services': 1,
   '3d-logo-design': 1.5,
-  'branding-services': 2,
-  'print-design-services': 0.5,
-  'seo-services': 0.5,
-  'local-seo-services': 0.5,
-  'ecommerce-seo-services': 0.75,
-  'technical-seo-services': 0.75,
-  'seo-geo-aeo-services': 0.75,
-  'link-building-services': 0.75,
-  'off-page-seo-services': 0.75,
-  'seo-audit-services': 0.75,
-  'core-web-vitals-optimization': 1,
-  'google-business-profile-management': 0.5,
-  'reputation-management': 0.5,
-  'app-store-optimization': 0.75,
-  'ppc-advertising-services': 0.75,
-  'google-ads-management': 1,
-  'meta-ads-management': 0.75,
-  'content-marketing-services': 1.25,
-  'content-writing-services': 0.75,
-  'seo-content-writing-services': 0.75,
-  'blog-writing-services': 1.25,
-  'copywriting-services': 0.75,
-  'ebook-design-services': 0.75,
-  'graphic-design-services': 0.5,
-  'social-media-marketing': 1.5,
-  'social-media-management': 1.5,
-  'email-marketing-services': 1,
-  'marketing-automation-services': 2,
-  'influencer-marketing-services': 2,
-  'video-production-services': 1.25,
+  'branding-services': 1,
+  'print-design-services': 0.6,
+  'rebranding-services': 1,
+  'logo-and-website-design': 1,
+  // 3D and immersive
+  '3d-website-design': 1,
+  // Care and hosting
+  'website-maintenance': 1,
+  'web-hosting-services': 1,
+  // Video and audio
+  'video-production-services': 1,
   'video-editing-services': 0.5,
-  'video-animation-services': 2,
-  'motion-graphics-animation': 1.5,
-  'explainer-video-services': 1.75,
-  'podcast-editing-services': 0.5,
-  'audio-production-services': 0.75,
-  'conversion-rate-optimization': 1.25,
-  'analytics-setup-services': 1,
-  'web-analytics-consulting': 1.5,
-  'ui-ux-design': 1.5,
-  'mobile-app-development': 5,
-  'custom-software-development': 5,
-  'ai-integration-services': 3.5,
-  'chatbot-development': 2.5,
-  'public-relations-services': 2.5,
-  'crm-integration-services': 2,
+  'video-animation-services': 1.2,
+  'motion-graphics-animation': 1.1,
+  'explainer-video-services': 0.9,
+  'podcast-editing-services': 0.4,
+  'audio-production-services': 0.5,
+  // Content
+  'content-marketing-services': 1.1,
+  'content-writing-services': 1,
+  'seo-content-writing-services': 1,
+  'blog-writing-services': 1.1,
+  'copywriting-services': 1,
+  'ebook-design-services': 0.8,
+  'graphic-design-services': 0.7,
+  // Marketing
+  'social-media-marketing': 1,
+  'social-media-management': 1,
+  'social-media-optimization': 0.7,
+  'email-marketing-services': 0.9,
+  'marketing-automation-services': 1.3,
+  'influencer-marketing-services': 1.2,
+  'newsletter-marketing-services': 0.8,
+  'public-relations-services': 1.2,
+  'call-tracking-services': 0.7,
+  // Software
+  'mobile-app-development': 1,
+  'custom-software-development': 1,
+  'mvp-development': 0.7,
+  'saas-development': 1.2,
+  'ai-integration-services': 0.8,
+  'chatbot-development': 0.8,
+  'crm-integration-services': 0.9,
+  'custom-erp-crm-services': 1.1,
+  'api-integration-services': 0.7,
+  'cloud-devops-services': 0.9,
   'web-security-services': 1,
+  // Growth
+  'conversion-rate-optimization': 1,
+  'analytics-setup-services': 0.8,
+  'web-analytics-consulting': 1,
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -694,11 +554,10 @@ export function priceForSchema(usd: number, country: Country, pkgId?: string): {
  * the brand family and the redesign services — not on, say, an SEO retainer.
  */
 const SIGNATURE_SERVICE_ALLOW = new Set([
-  '', 'website-design-services', 'website-development', 'landing-page-design',
-  'website-redesign', 'logo-design-services', 'logo-and-website-design',
-  'branding-services', 'rebranding-services', 'ecommerce-website-design',
-  'wordpress-website-design', 'shopify-website-design', 'woocommerce-website-design',
-  '3d-website-design', 'white-label-services', 'corporate-website-design',
+  '', 'website-design-services', 'website-development', 'wordpress-website-design',
+  'landing-page-design', 'website-redesign', 'ecommerce-website-design',
+  'shopify-website-design', 'woocommerce-website-design', 'white-label-services',
+  'corporate-website-design', 'bespoke-website-design', 'logo-and-website-design',
 ]);
 
 export function packagesFor(serviceSlug: string, family: 'standard' | 'seo' | 'ppc' | 'signature'): Package[] {
@@ -745,7 +604,8 @@ export function packagesFor(serviceSlug: string, family: 'standard' | 'seo' | 'p
     }));
   }
   const scale = SERVICE_PRICE_SCALE[serviceSlug] ?? 1;
-  const ladder = STANDARD_TIERS.map((t) => ({
+  const familyKey = familyFor(serviceSlug);
+  const ladder = FAMILY_LADDERS[familyKey].map((t) => ({
     id: `${serviceSlug || 'web'}-${t.key}`,
     serviceSlug,
     name: t.name,
@@ -759,12 +619,53 @@ export function packagesFor(serviceSlug: string, family: 'standard' | 'seo' | 'p
     sku: `${(serviceSlug || 'web').toUpperCase().replace(/-/g, '')}-${t.key.toUpperCase()}`,
   }));
 
-  // The signature packages lead the list on the web-design family.
+  // A redesign is not a build from scratch, so the redesign service pages
+  // show the named redesign tiers rather than a page-count ladder.
+  if (serviceSlug.includes('redesign')) {
+    return signaturePackagesFor(serviceSlug);
+  }
+
+  // The signature packages lead the list on the web-design family, but only
+  // the ones that belong on that service page.
   if (SIGNATURE_SERVICE_ALLOW.has(serviceSlug)) {
-    const sig = packagesFor(serviceSlug, 'signature');
+    const sig = signaturePackagesFor(serviceSlug);
     return [...sig, ...ladder];
   }
   return ladder;
+}
+
+/**
+ * The signature packages that belong on a given service page.
+ *
+ * Eight named offers exist. A landing-page buyer should see the $99 page
+ * and the redesign tiers; a logo buyer should see the brand refresh and the
+ * logo-and-site bundle. Putting all eight on every page is what made the
+ * pricing look identical everywhere.
+ */
+export function signaturePackagesFor(serviceSlug: string): Package[] {
+  const all = packagesFor(serviceSlug, 'signature');
+  const pick = (keys: string[]) => all.filter((p) => keys.some((k) => p.id.endsWith(k)));
+  const s = serviceSlug;
+
+  if (s.includes('landing-page')) return pick(['landing-page', 'website-redesign-landing-page']);
+  if (s.includes('logo')) return pick(['logo-redesign', 'logo-and-website']);
+  if (s.includes('redesign') || s.includes('rebrand'))
+    return pick(['website-redesign', 'website-redesign-ecommerce', 'website-redesign-landing-page', 'rebrand-and-redesign', 'full-website-redesign']);
+  if (s.includes('ecommerce') || s.includes('shopify') || s.includes('woocommerce'))
+    return pick(['website-redesign-ecommerce', 'full-website-redesign']);
+
+  // The general web-design offer: the entry page, the redesign tiers and the bundle.
+  return pick(['landing-page', 'website-redesign', 'logo-and-website', 'full-website-redesign']);
+}
+
+/**
+ * The family a service's packages belong to, including the SEO and PPC lists
+ * that live in this module rather than in the family ladders.
+ */
+export function packageFamilyFor(service: { slug: string; packageSet: string }): FamilyKey {
+  if (service.packageSet === 'seo') return 'seo';
+  if (service.packageSet === 'ppc') return 'ppc';
+  return familyFor(service.slug);
 }
 
 /** The cheapest package for a service, used for "from $X" schema and CTAs. */
