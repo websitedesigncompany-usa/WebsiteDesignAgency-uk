@@ -380,9 +380,12 @@ export function caseStudyDetailPage(args: {
     services: string[]; palette: [string, string, string]; coverStyle: string;
   };
   related: Parameters<typeof caseStudyCard>[0][];
+  /** The packages that covered this project, so the reader can price their own. */
+  packages?: Package[];
+  price?: (usd: number, pkgId?: string) => string;
   hue: number;
 }): string {
-  const { prefix, crumbs, study, related } = args;
+  const { prefix, crumbs, study, related, packages = [], price } = args;
   return `
 ${breadcrumbs(crumbs)}
 <header class="container pt-10 pb-8">
@@ -420,6 +423,14 @@ ${section({
             ${[['Client', study.client], ['Industry', study.industry], ['Location', study.location], ['Services', study.services.join(', ')]].map(([k, v]) => `<div><dt class="text-faint text-xs mb-0.5">${esc(k)}</dt><dd class="m-0 font-medium">${esc(v)}</dd></div>`).join('')}
           </dl>
         </div>
+        ${packages && packages.length && price ? `<div class="panel mb-5">
+          <h3 class="h4 mb-1">What this cost</h3>
+          <p class="text-xs text-muted mb-4">The packages behind this project, at today's prices.</p>
+          <ul class="space-y-2 text-sm">
+            ${packages.slice(0, 4).map((p) => `<li class="flex justify-between gap-3"><span class="text-muted">${esc(p.name)}</span><span class="font-bold whitespace-nowrap" style="color:var(--brand)">${esc(price(p.usd, p.id))}</span></li>`).join('')}
+          </ul>
+          <a href="${esc(resolveStatic(prefix, 'packages'))}" class="text-xs font-semibold underline mt-4 inline-block" style="color:var(--brand)">See every package</a>
+        </div>` : ''}
         ${leadForm({ service: '', region: study.location, heading: 'Get results like these', sub: 'Tell us about your project and we will send a fixed price and delivery date within one business day.', compact: true })}
       </div>
     </div>

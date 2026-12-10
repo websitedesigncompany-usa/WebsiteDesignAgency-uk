@@ -18,6 +18,7 @@ import {
 import { hero, leadForm, inlineCta } from '../hero.js';
 import { TOOLS, TOOL_CATEGORIES, Tool, ToolCategory } from '../../data/tools.js';
 import { SERVICE_BY_SLUG } from '../../data/services.js';
+import type { Package } from '../../data/package-types.js';
 import { marketBlock } from './market.js';
 import { localContext } from '../../data/local-context.js';
 import { Country, City } from '../../data/regions.js';
@@ -34,6 +35,9 @@ export interface ToolPageModel {
   localCurrency: string;
   localTaxNote: string;
   localExamples: string[];
+  /** The packages that fix what this tool reports on. */
+  packages?: Package[];
+  price?: (usd: number, pkgId?: string) => string;
 }
 
 const CATEGORY_LABEL: Record<ToolCategory, string> = {
@@ -146,7 +150,7 @@ function toolCard(t: Tool, prefix: string, country: Country): string {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function toolPage(m: ToolPageModel): string {
-  const { tool, country, city, prefix, crumbs, related, localExamples } = m;
+  const { tool, country, city, prefix, crumbs, related, localExamples, packages = [], price } = m;
   const loc = city ? `${city.name}, ${country.longName}` : country.longName;
   const ctx = localContext(country.code);
   const kw = city
@@ -186,6 +190,13 @@ ${section({
         <p class="text-xs text-faint mt-5 leading-relaxed">
           ${esc(tool.localNote(loc))}
         </p>
+        ${packages.length && price ? `<div class="divider my-6"></div><div class="eyebrow mb-2">Found something to fix?</div>
+        <h3 class="h4 mb-2">What it costs to have us fix it</h3>
+        <p class="text-sm text-muted mb-4">The package behind ${esc(service?.name.toLowerCase() || 'this work')}, at today's price in ${esc(country.currency)}.</p>
+        <ul class="space-y-2 text-sm">
+          ${packages.slice(0, 4).map((p) => `<li class="flex justify-between gap-3"><span class="text-muted">${esc(p.name)}</span><span class="font-bold whitespace-nowrap" style="color:var(--brand)">${esc(price(p.usd, p.id))}</span></li>`).join('')}
+        </ul>
+        <a href="${esc(resolveStatic(prefix, 'packages'))}" class="text-xs font-semibold underline mt-4 inline-block" style="color:var(--brand)">See every package</a>` : ''}
       </div>
       <div class="card p-5 md:p-6 mt-5">
         <h2 class="h4 mb-4">Set up for ${esc(country.longName)}</h2>
