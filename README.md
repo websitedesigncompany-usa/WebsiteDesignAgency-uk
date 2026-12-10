@@ -170,6 +170,33 @@ BUILD_TIER=cdn npm run build          # 19,386 files
 BUILD_TIER=preview npm run build      # 1,019 files, 186 MB
 ```
 
+### Package families
+
+Every service sells a different thing, so every service gets its own package ladder.
+A logo buyer is not choosing between page counts, and a retainer is not choosing
+between logo concepts. The families live in `src/data/package-families.ts`:
+
+| Family | Services | What the tiers count |
+|---|---|---|
+| `website` | website design, development, WordPress, landing pages | pages |
+| `ecommerce` | e-commerce, Shopify, WooCommerce, Magento | products |
+| `logo` | logo design, 3D logo | concepts |
+| `branding` | branding, rebranding, print | identity scope |
+| `creative` | 3D and immersive | scenes |
+| `care` | maintenance, hosting | sites and response time |
+| `app` | mobile, software, MVP, SaaS, integrations | product scope |
+| `content` | writing, blog, copy, design | articles |
+| `social` | social, email, PR, automation | retainer tier |
+| `video` | video, motion, audio, podcast | minutes |
+| `growth` | CRO, analytics, audits, reputation | engagements |
+| `security` | web security | assessment and cover |
+| `seo` / `ppc` | the search and paid lists | retainers |
+
+Prices scale per service (`SERVICE_PRICE_SCALE`), and every card is then
+personalised for its market and sector by `src/content/package-local.ts` —
+GDPR consent in the UK, bilingual RTL and local wallets in the Gulf, the
+local tax label and business identifier on every market's invoice.
+
 ### Build tiers
 
 | Tier | Files | Use |
