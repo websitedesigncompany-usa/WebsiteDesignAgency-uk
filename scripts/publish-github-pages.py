@@ -10,6 +10,9 @@ request at roughly half a megabyte, so the site goes up in batches.
 Files are grouped by their encoded size and pushed sequentially: concurrent
 pushes to the same branch race on the ref and lose. Every batch is retried,
 because the occasional transient failure just needs another try.
+
+    python3 scripts/publish-github-pages.py dist gh-pages
+    python3 scripts/publish-github-pages.py dist gh-pages websitedesigncompany-usa websitedesigncompany-usa.github.io
 """
 
 import json
@@ -20,8 +23,8 @@ import time
 
 DIST = sys.argv[1] if len(sys.argv) > 1 else "dist"
 BRANCH = sys.argv[2] if len(sys.argv) > 2 else "gh-pages"
-OWNER = "websitedesigncompany-usa"
-REPO = "WebsiteDesignAgency-uk"
+OWNER = sys.argv[3] if len(sys.argv) > 3 else "websitedesigncompany-usa"
+REPO = sys.argv[4] if len(sys.argv) > 4 else "WebsiteDesignAgency-uk"
 LIMIT = 430_000          # encoded bytes per request — under the connector cap
 SKIP = {".gitkeep"}
 

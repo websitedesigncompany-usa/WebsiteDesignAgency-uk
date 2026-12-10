@@ -1083,6 +1083,14 @@ function renderCaseStudy(entry: RegistryEntry, country: Country, ctx: RenderCtx)
       metric: c.caseStudy!.headlineMetric, prefix,
     }));
 
+  const casePackages = cs.services
+    .map((slug) => {
+      const svc = SERVICE_BY_SLUG[slug];
+      if (!svc) return null;
+      return localisePackages(packagesFor(svc.slug, svc.packageSet), { country, family: packageFamilyFor(svc) })[0];
+    })
+    .filter((p): p is NonNullable<typeof p> => p !== null);
+
   const content = caseStudyDetailPage({
     prefix, crumbs, hue: 165, related,
     study: {
@@ -1091,6 +1099,8 @@ function renderCaseStudy(entry: RegistryEntry, country: Country, ctx: RenderCtx)
       results: cs.results, stack: cs.stack, services: cs.services.map((s) => SERVICE_BY_SLUG[s]?.name || s),
       palette: cs.palette, coverStyle: cs.coverStyle,
     },
+    packages: casePackages,
+    price: (u: number, pkgId?: string) => formatPrice(u, country, pkgId),
   });
 
   // Some industry + country combinations produce a keyword longer than the
@@ -2035,11 +2045,19 @@ function renderToolPage(entry: RegistryEntry, country: Country, city: City | und
   const related = TOOLS.filter((t) => t.slug !== tool.slug && t.category === tool.category).slice(0, 3);
   const localExamples = localiseExamples(tool, country, city);
 
+  const toolService = SERVICE_BY_SLUG[tool.primaryService] || SERVICE_BY_SLUG[''];
+  const toolPackages = localisePackages(
+    packagesFor(toolService.slug, toolService.packageSet),
+    { country, family: packageFamilyFor(toolService), city },
+  );
+
   const content = toolPage({
     tool, country, city, prefix, crumbs, related,
     localCurrency: country.currency,
     localTaxNote: '',
     localExamples,
+    packages: toolPackages,
+    price: (u: number, pkgId?: string) => formatPrice(u, country, pkgId),
   });
 
   const meta = baseMeta({
