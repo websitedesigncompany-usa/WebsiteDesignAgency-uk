@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-07T18:27:10.146Z",
+  "generatedAt": "2026-12-10T11:08:14.303Z",
   "total": 1016,
   "passing": 1016,
   "failing": 0,
@@ -26,7 +26,7 @@
       "path": "/website-design-services/",
       "type": "service",
       "title": 48,
-      "desc": 148,
+      "desc": 147,
       "density": 0.81,
       "issues": []
     },
@@ -34,7 +34,7 @@
       "path": "/website-development/",
       "type": "service",
       "title": 53,
-      "desc": 156,
+      "desc": 155,
       "density": 0.8,
       "issues": []
     },
@@ -42,7 +42,7 @@
       "path": "/wordpress-website-design/",
       "type": "service",
       "title": 49,
-      "desc": 140,
+      "desc": 139,
       "density": 0.8,
       "issues": []
     },
@@ -74,7 +74,7 @@
       "path": "/landing-page-design/",
       "type": "service",
       "title": 44,
-      "desc": 148,
+      "desc": 147,
       "density": 0.69,
       "issues": []
     },
@@ -130,7 +130,7 @@
       "path": "/print-design-services/",
       "type": "service",
       "title": 46,
-      "desc": 147,
+      "desc": 148,
       "density": 0.8,
       "issues": []
     },
@@ -154,7 +154,7 @@
       "path": "/ecommerce-seo-services/",
       "type": "service",
       "title": 47,
-      "desc": 146,
+      "desc": 145,
       "density": 0.72,
       "issues": []
     },
@@ -162,7 +162,7 @@
       "path": "/technical-seo-services/",
       "type": "service",
       "title": 47,
-      "desc": 158,
+      "desc": 157,
       "density": 0.71,
       "issues": []
     },
@@ -170,7 +170,7 @@
       "path": "/seo-geo-aeo-services/",
       "type": "service",
       "title": 49,
-      "desc": 145,
+      "desc": 144,
       "density": 0.75,
       "issues": []
     },
@@ -178,7 +178,7 @@
       "path": "/link-building-services/",
       "type": "service",
       "title": 47,
-      "desc": 142,
+      "desc": 141,
       "density": 0.8,
       "issues": []
     },
@@ -186,7 +186,7 @@
       "path": "/off-page-seo-services/",
       "type": "service",
       "title": 46,
-      "desc": 152,
+      "desc": 151,
       "density": 0.77,
       "issues": []
     },
@@ -194,7 +194,7 @@
       "path": "/seo-audit-services/",
       "type": "service",
       "title": 43,
-      "desc": 150,
+      "desc": 149,
       "density": 0.72,
       "issues": []
     },
@@ -202,7 +202,7 @@
       "path": "/core-web-vitals-optimization/",
       "type": "service",
       "title": 53,
-      "desc": 146,
+      "desc": 145,
       "density": 0.79,
       "issues": []
     },
@@ -226,7 +226,7 @@
       "path": "/app-store-optimization/",
       "type": "service",
       "title": 56,
-      "desc": 149,
+      "desc": 148,
       "density": 0.8,
       "issues": []
     },
@@ -266,7 +266,7 @@
       "path": "/content-writing-services/",
       "type": "service",
       "title": 49,
-      "desc": 158,
+      "desc": 157,
       "density": 0.76,
       "issues": []
     },
@@ -274,7 +274,7 @@
       "path": "/seo-content-writing-services/",
       "type": "service",
       "title": 53,
-      "desc": 158,
+      "desc": 157,
       "density": 0.79,
       "issues": []
     },
@@ -290,7 +290,7 @@
       "path": "/copywriting-services/",
       "type": "service",
       "title": 45,
-      "desc": 123,
+      "desc": 122,
       "density": 0.72,
       "issues": []
     },
@@ -298,7 +298,7 @@
       "path": "/ebook-design-services/",
       "type": "service",
       "title": 46,
-      "desc": 143,
+      "desc": 142,
       "density": 0.68,
       "issues": []
     },
@@ -362,7 +362,7 @@
       "path": "/video-editing-services/",
       "type": "service",
       "title": 47,
-      "desc": 142,
+      "desc": 143,
       "density": 0.8,
       "issues": []
     },
@@ -394,7 +394,7 @@
       "path": "/podcast-editing-services/",
       "type": "service",
       "title": 49,
-      "desc": 151,
+      "desc": 152,
       "density": 0.88,
       "issues": []
     },
@@ -458,7 +458,7 @@
       "path": "/ai-integration-services/",
       "type": "service",
       "title": 48,
-      "desc": 133,
+      "desc": 135,
       "density": 0.69,
       "issues": []
     },
@@ -466,7 +466,7 @@
       "path": "/chatbot-development/",
       "type": "service",
       "title": 53,
-      "desc": 153,
+      "desc": 155,
       "density": 0.68,
       "issues": []
     },
@@ -482,7 +482,7 @@
       "path": "/crm-integration-services/",
       "type": "service",
       "title": 49,
-      "desc": 143,
+      "desc": 145,
       "density": 0.78,
       "issues": []
     },
@@ -498,7 +498,7 @@
       "path": "/bespoke-website-design/",
       "type": "service",
       "title": 56,
-      "desc": 154,
+      "desc": 153,
       "density": 0.79,
       "issues": []
     },
@@ -554,7 +554,7 @@
       "path": "/corporate-website-design/",
       "type": "service",
       "title": 58,
-      "desc": 152,
+      "desc": 159,
       "density": 0.77,
       "issues": []
     },
@@ -570,7 +570,7 @@
       "path": "/guest-posting-services/",
       "type": "service",
       "title": 44,
-      "desc": 145,
+      "desc": 144,
       "density": 0.77,
       "issues": []
     },
@@ -578,7 +578,7 @@
       "path": "/domain-authority-services/",
       "type": "service",
       "title": 56,
-      "desc": 155,
+      "desc": 154,
       "density": 0.78,
       "issues": []
     },
@@ -594,7 +594,7 @@
       "path": "/white-label-services/",
       "type": "service",
       "title": 56,
-      "desc": 149,
+      "desc": 148,
       "density": 0.79,
       "issues": []
     },
@@ -602,7 +602,7 @@
       "path": "/cloud-devops-services/",
       "type": "service",
       "title": 50,
-      "desc": 154,
+      "desc": 156,
       "density": 0.76,
       "issues": []
     },
@@ -610,7 +610,7 @@
       "path": "/api-integration-services/",
       "type": "service",
       "title": 49,
-      "desc": 144,
+      "desc": 146,
       "density": 0.72,
       "issues": []
     },
@@ -626,7 +626,7 @@
       "path": "/international-seo-services/",
       "type": "service",
       "title": 51,
-      "desc": 145,
+      "desc": 144,
       "density": 0.72,
       "issues": []
     },
@@ -674,7 +674,7 @@
       "path": "/uk/website-design-services/",
       "type": "service",
       "title": 58,
-      "desc": 156,
+      "desc": 155,
       "density": 0.72,
       "issues": []
     },
@@ -682,7 +682,7 @@
       "path": "/uk/website-development/",
       "type": "service",
       "title": 60,
-      "desc": 153,
+      "desc": 152,
       "density": 0.75,
       "issues": []
     },
@@ -690,7 +690,7 @@
       "path": "/uk/wordpress-website-design/",
       "type": "service",
       "title": 59,
-      "desc": 158,
+      "desc": 157,
       "density": 0.75,
       "issues": []
     },
@@ -722,7 +722,7 @@
       "path": "/uk/landing-page-design/",
       "type": "service",
       "title": 54,
-      "desc": 156,
+      "desc": 155,
       "density": 0.76,
       "issues": []
     },
@@ -778,7 +778,7 @@
       "path": "/uk/print-design-services/",
       "type": "service",
       "title": 56,
-      "desc": 155,
+      "desc": 156,
       "density": 0.76,
       "issues": []
     },
@@ -802,7 +802,7 @@
       "path": "/uk/ecommerce-seo-services/",
       "type": "service",
       "title": 57,
-      "desc": 154,
+      "desc": 153,
       "density": 0.75,
       "issues": []
     },
@@ -810,7 +810,7 @@
       "path": "/uk/technical-seo-services/",
       "type": "service",
       "title": 57,
-      "desc": 156,
+      "desc": 155,
       "density": 0.75,
       "issues": []
     }
