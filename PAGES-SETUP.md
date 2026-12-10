@@ -35,6 +35,19 @@ deployment → Source: Deploy from a branch**, branch `gh-pages`, folder
 This is a snapshot. It does not rebuild itself when the source changes — that
 is what Option B is for.
 
+### Serving it from the apex instead
+
+GitHub serves `https://websitedesigncompany-usa.github.io/` from a repository
+named exactly `websitedesigncompany-usa.github.io`. To move the site there:
+
+1. Create a new public repository named `websitedesigncompany-usa.github.io`
+   (with a README, so GitHub initialises it).
+2. Tell me it exists — I push the site to its `gh-pages` branch in one pass.
+3. **Settings → Pages → Source: Deploy from a branch** → `gh-pages` / `/ (root)`.
+
+The site needs no code change for the apex: the same build serves both, because
+the base-path prefix is applied at the link level and the apex sits at the root.
+
 ---
 
 ## Option B — GitHub Actions, rebuilds on every push

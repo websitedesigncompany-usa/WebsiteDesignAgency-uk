@@ -37,7 +37,9 @@ Both are ready — each needs one setting from you.
 
 Both are live now — nothing to switch on. `PAGES-SETUP.md` describes the
 optional GitHub Actions route, which rebuilds the site on every push instead
-of serving a snapshot.
+of serving a snapshot, and how to move the copy to the apex
+`https://websitedesigncompany-usa.github.io/` (that needs a repository named
+`websitedesigncompany-usa.github.io`, which only you can create).
 
 ## A. One-time setup (I need these from you)
 
